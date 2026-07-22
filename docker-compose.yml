@@ -1,0 +1,33 @@
+# Build the jars first:  mvn clean package
+# Then bring the stack up:  docker compose up --build
+services:
+  movie-service:
+    build: ./movie-service
+    ports:
+      - "8081:8081"
+
+  seat-service:
+    build: ./seat-service
+    ports:
+      - "8082:8082"
+
+  payment-service:
+    build: ./payment-service
+    ports:
+      - "8084:8084"
+
+  booking-service:
+    build: ./booking-service
+    ports:
+      - "8083:8083"
+    depends_on:
+      - movie-service
+      - seat-service
+      - payment-service
+    command:
+      - "java"
+      - "-jar"
+      - "app.jar"
+      - "--downstream.movie-service-url=http://movie-service:8081"
+      - "--downstream.seat-service-url=http://seat-service:8082"
+      - "--downstream.payment-service-url=http://payment-service:8084"
