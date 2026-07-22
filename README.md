@@ -66,8 +66,11 @@ and the initiating failure is always propagated to the client.
 ## Build & test
 
 ```bash
-mvn clean package      # builds all modules and runs the tests
+mvn clean install      # builds all modules and runs unit + contract tests
 ```
+
+Use `install` (not just `test`): the consumer contract test resolves the provider
+stub jars from the local Maven repo, so the providers must be installed first.
 
 Key tests:
 - `SeatInventoryServiceTest` — 50-thread race proving only one caller wins a seat,
@@ -75,6 +78,21 @@ Key tests:
 - `BookingServiceTest` — verifies compensation (release on decline, refund+release on
   confirm failure) and that the original error propagates.
 - `PaymentServiceTest` — decline logic, idempotent replay, and idempotency conflicts.
+
+### Contract tests (Spring Cloud Contract)
+
+Consumer-driven contracts pin the HTTP API between `booking-service` (consumer) and
+the `movie`/`seat`/`payment` services (providers). Contracts live in each provider's
+`src/test/resources/contracts`.
+
+- **Provider side** — the `spring-cloud-contract-maven-plugin` generates a
+  verification test per contract (`MovieTest`, `SeatTest`, `PaymentTest`) that fires
+  the request through the real controller and asserts the response matches the
+  contract, and publishes a WireMock `stubs` jar.
+- **Consumer side** — `BookingContractConsumerTest` boots `booking-service` with
+  `@AutoConfigureStubRunner`, which stands up those stub jars as WireMock servers on
+  the downstream ports and drives the booking saga's happy path against them. A
+  breaking change to a provider's contract therefore fails the consumer's build.
 
 ## Run locally
 
