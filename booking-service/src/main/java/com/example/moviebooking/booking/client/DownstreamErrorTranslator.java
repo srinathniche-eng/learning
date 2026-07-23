@@ -36,7 +36,7 @@ final class DownstreamErrorTranslator {
             case SEAT_UNAVAILABLE, LOCK_EXPIRED, LOCK_NOT_FOUND, CONFLICT, IDEMPOTENCY_CONFLICT ->
                     new ConflictException(code, message);
             case VALIDATION_FAILED -> new BadRequestException(message);
-            case UPSTREAM_UNAVAILABLE, INTERNAL_ERROR ->
+            case UPSTREAM_UNAVAILABLE, INTERNAL_ERROR, RATE_LIMITED ->
                     new UpstreamServiceException(service, message, null);
         };
     }

@@ -1,0 +1,29 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: rate-limiter-service
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+ratelimit:
+  # TOKEN_BUCKET or SLIDING_WINDOW
+  algorithm: TOKEN_BUCKET
+  # memory (single instance) or redis (distributed across instances)
+  backend: memory
+  # Token-bucket settings
+  capacity: 20
+  refill-tokens: 10
+  refill-period: PT1S
+  # Sliding-window settings
+  limit: 10
+  window: PT1S
+  filter:
+    enabled: true
+
+logging:
+  level:
+    com.example.moviebooking: DEBUG
