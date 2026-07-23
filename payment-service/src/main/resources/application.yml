@@ -1,0 +1,10 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: payment-service
+
+logging:
+  level:
+    com.example.moviebooking: DEBUG

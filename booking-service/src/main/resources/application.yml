@@ -1,0 +1,34 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: booking-service
+
+downstream:
+  movie-service-url: http://localhost:8081
+  seat-service-url: http://localhost:8082
+  payment-service-url: http://localhost:8084
+  connect-timeout: 2s
+  read-timeout: 3s
+
+resilience4j:
+  retry:
+    instances:
+      downstream:
+        max-attempts: 3
+        wait-duration: 200ms
+        retry-exceptions:
+          - com.example.moviebooking.common.exception.UpstreamServiceException
+  circuitbreaker:
+    instances:
+      downstream:
+        sliding-window-size: 10
+        failure-rate-threshold: 60
+        wait-duration-in-open-state: 10s
+        record-exceptions:
+          - com.example.moviebooking.common.exception.UpstreamServiceException
+
+logging:
+  level:
+    com.example.moviebooking: DEBUG
