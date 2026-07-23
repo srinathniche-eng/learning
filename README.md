@@ -19,7 +19,37 @@ service returns a single, consistent error shape and failures always propagate.
 | `seat-service`    | 8082 | Seat inventory and concurrency-safe, TTL-based seat locking.          |
 | `payment-service` | 8084 | Simulated payments with idempotency and refunds.                      |
 | `booking-service` | 8083 | Orchestrates the booking Saga and runs compensating transactions.     |
+| `rate-limiter-service` | 8085 | Distributed rate limiter (token-bucket / sliding-window; in-memory or Redis). |
 | `common`          |  –   | Shared error model (`ApiError`), exceptions, and global handler.      |
+
+## Rate limiter service
+
+A standalone, interview-oriented deep-dive into rate limiting. It ships two
+algorithms and two backends behind one `RateLimiter` interface, selected by
+config:
+
+- **Algorithms** — `TOKEN_BUCKET` (smooth, burst-tolerant) and `SLIDING_WINDOW`
+  (a moving-window request log, immune to fixed-window boundary spikes).
+- **Backends** — `memory` (single instance) or `redis` (distributed). The Redis
+  implementations push the whole read-modify-write into a **single atomic Lua
+  script**, so many app instances share one budget without races.
+
+```
+POST /api/ratelimit/check   {"key": "user-42", "permits": 1}
+    -> 200 + X-RateLimit-Limit / X-RateLimit-Remaining        (allowed)
+    -> 429 + Retry-After                                      (throttled)
+
+GET  /api/demo/ping     # protected by RateLimitFilter, keyed by X-API-Key or IP
+```
+
+Configure via `ratelimit.*` (see `rate-limiter-service/src/main/resources/application.yml`):
+`algorithm`, `backend`, `capacity`, `refill-tokens`, `refill-period`, `limit`, `window`.
+
+**Why these choices (talking points):** atomic Lua vs. `GET`+`SET` races; token
+bucket vs. sliding-window vs. fixed-window tradeoffs; per-key sorted-set eviction
+(`ZREMRANGEBYSCORE`); `Retry-After` semantics; fail-open vs. fail-closed on Redis
+outages. Correctness is proven by concurrency tests (100 threads never exceed the
+limit) and Testcontainers-backed Redis tests that self-disable without Docker.
 
 ## Architecture
 

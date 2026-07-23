@@ -31,6 +31,7 @@
         <module>seat-service</module>
         <module>payment-service</module>
         <module>booking-service</module>
+        <module>rate-limiter-service</module>
     </modules>
 
     <dependencyManagement>

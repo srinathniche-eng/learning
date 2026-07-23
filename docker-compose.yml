@@ -31,3 +31,21 @@ services:
       - "--downstream.movie-service-url=http://movie-service:8081"
       - "--downstream.seat-service-url=http://seat-service:8082"
       - "--downstream.payment-service-url=http://payment-service:8084"
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  rate-limiter-service:
+    build: ./rate-limiter-service
+    ports:
+      - "8085:8085"
+    depends_on:
+      - redis
+    command:
+      - "java"
+      - "-jar"
+      - "app.jar"
+      - "--ratelimit.backend=redis"
+      - "--spring.data.redis.host=redis"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs all four services locally from their built jars.
+# Runs all services locally from their built jars.
 # Usage:
 #   mvn clean package
 #   ./scripts/run-all.sh
@@ -27,5 +27,7 @@ start movie-service
 start seat-service
 start payment-service
 start booking-service
+# Standalone; defaults to the in-memory backend so no Redis is required.
+start rate-limiter-service
 
 echo "All services starting. Tail logs with: tail -f run/*.log"
